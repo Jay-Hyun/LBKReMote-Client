@@ -1,0 +1,29 @@
+name: Build LBKReMote client
+
+# Builds the customer client for Windows x64 and macOS (Apple Silicon and Intel) from this
+# repository's patched RustDesk source, unsigned, and attaches the files to the
+# "lbk-test" pre-release. Code signing is added later.
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - claude/wizardly-ride-gw5aan
+    paths-ignore:
+      - "**.md"
+      - "lbk/docs/**"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: lbk-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    uses: ./.github/workflows/flutter-build.yml
+    secrets: inherit
+    with:
+      upload-artifact: true
+      upload-tag: "lbk-test"
+      publish-update-metadata: false

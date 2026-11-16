@@ -1,0 +1,20 @@
+LBKReMote customer client
+
+This program is a modified version of RustDesk (https://github.com/rustdesk/rustdesk),
+release 1.5.3, commit 95cca3f661f635b3cc85c04935fe8d96d8f432ef, Copyright (C) the RustDesk
+authors. RustDesk is licensed under the GNU Affero General Public License version 3, and so
+is this modified version (see LICENSE and LICENCE).
+
+Modifications by Linkbrick, 2026-11. Each change is a separate commit after
+"Import RustDesk 1.5.3" in this repository's history and is marked "LBKReMote:" in the code:
+
+- Server settings (ID server, key, portal address, incoming-only mode, password-only access)
+  are compiled in from lbk/custom-config.json.
+- The customer enters a six-digit number from the support agent instead of reading out an
+  ID and password; the client registers with the support portal and quits when the session
+  ends.
+- Only one controlling peer is let in at a time.
+- Build workflows are reduced to Windows x64 and macOS.
+
+The complete corresponding source for every released build is this repository at the
+commit the release was built from; each GitHub release also links a source archive.
