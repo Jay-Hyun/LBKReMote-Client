@@ -1905,6 +1905,20 @@ impl Connection {
             return false;
         }
         self.lr.trusted_device_v2_token.clear();
+        // LBKReMote: the customer build lets one controlling peer in at a time. Connections from
+        // the same peer (same id and device name) are its own reconnects or extra channels.
+        if hbb_common::config::is_incoming_only() {
+            let mine = self.session_key();
+            let other_peer = AUTHED_CONNS
+                .lock()
+                .unwrap()
+                .iter()
+                .any(|c| c.session_key.peer_id != mine.peer_id || c.session_key.name != mine.name);
+            if other_peer {
+                self.send_login_error("Another agent is already connected").await;
+                return false;
+            }
+        }
         self.authorized = true;
         self.unauthorized_id = None;
         // One-time means gone once it has let a peer in, not once that peer
