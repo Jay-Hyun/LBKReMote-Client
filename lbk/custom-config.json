@@ -1,0 +1,15 @@
+{
+  "app-name": "LBKReMote",
+  "conn-type": "incoming",
+  "lbk-portal-url": "https://remote.linkbrick.co.kr",
+  "override-settings": {
+    "custom-rendezvous-server": "remote.linkbrick.co.kr",
+    "key": "SbzCbM7KSFDERsc6SrCvfS0i+n7m6vQifiA67fWFJ00=",
+    "approve-mode": "password",
+    "verification-method": "use-permanent-password",
+    "enable-lan-discovery": "N",
+    "direct-server": "N",
+    "enable-check-update": "N",
+    "allow-auto-update": "N"
+  }
+}

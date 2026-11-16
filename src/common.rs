@@ -2506,7 +2506,18 @@ pub fn rustdesk_interval(i: Interval) -> ThrottledInterval {
     ThrottledInterval::new(i)
 }
 
+/// LBKReMote: settings compiled into the customer build (server, key, portal, incoming only,
+/// password-only access). They come from this repository, so RustDesk's signature check on
+/// custom.txt does not apply to them.
+const LBK_CUSTOM_CONFIG: &str = include_str!("../lbk/custom-config.json");
+
 pub fn load_custom_client() {
+    apply_custom_client(LBK_CUSTOM_CONFIG.as_bytes());
+}
+
+/// Upstream's loader for a signed custom.txt, kept for reference and no longer called.
+#[allow(dead_code)]
+fn load_custom_client_file() {
     #[cfg(debug_assertions)]
     if let Ok(data) = std::fs::read_to_string("./custom.txt") {
         read_custom_client(data.trim());
@@ -2618,8 +2629,12 @@ pub fn read_custom_client(config: &str) {
         log::error!("Failed to dec custom client config");
         return;
     };
+    apply_custom_client(&data);
+}
+
+fn apply_custom_client(data: &[u8]) {
     let Ok(mut data) =
-        serde_json::from_slice::<std::collections::HashMap<String, serde_json::Value>>(&data)
+        serde_json::from_slice::<std::collections::HashMap<String, serde_json::Value>>(data)
     else {
         log::error!("Failed to parse custom client config");
         return;
