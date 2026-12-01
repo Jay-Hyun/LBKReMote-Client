@@ -1,0 +1,13 @@
+services:
+  meshcentral:
+    image: ghcr.io/ylianst/meshcentral:1.3.2
+    container_name: meshcentral
+    restart: unless-stopped
+    ports:
+      - "443:443"
+      - "80:80"
+    volumes:
+      - ./data:/opt/meshcentral/meshcentral-data
+      - ./config.json:/opt/meshcentral/meshcentral-data/config.json:ro
+      - ./files:/opt/meshcentral/meshcentral-files
+      - ./web:/opt/meshcentral/meshcentral-web

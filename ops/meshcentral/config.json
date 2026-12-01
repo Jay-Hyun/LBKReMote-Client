@@ -1,0 +1,21 @@
+{
+  "$schema": "https://raw.githubusercontent.com/Ylianst/MeshCentral/master/meshcentral-config-schema.json",
+  "settings": {
+    "cert": "REPLACE_WITH_DOMAIN",
+    "port": 443,
+    "redirPort": 80,
+    "mpsPort": 0,
+    "WANonly": true
+  },
+  "domains": {
+    "": {
+      "title": "Remote Support Spike",
+      "newAccounts": false,
+      "passwordRequirements": {
+        "min": 12,
+        "banCommonPasswords": true,
+        "force2factor": true
+      }
+    }
+  }
+}
