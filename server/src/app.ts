@@ -1,5 +1,7 @@
 import { timingSafeEqual } from 'node:crypto';
+import { fileURLToPath } from 'node:url';
 import Fastify, { type FastifyInstance, type FastifyReply } from 'fastify';
+import fastifyStatic from '@fastify/static';
 import type { SessionStore } from './sessions.js';
 import type { MeshAdapter } from './mesh.js';
 import type { FailureLimiter } from './ratelimit.js';
@@ -27,12 +29,9 @@ function findAgent(tokens: Map<string, string>, header: string | undefined): str
   return undefined;
 }
 
-const EXPIRED_HTML =
-  '<!doctype html><html lang="ko"><meta charset="utf-8"><title>안내</title>' +
-  '<p>코드가 만료되었거나 올바르지 않습니다. 상담원에게 새 코드를 요청하세요.</p></html>';
 const USED_TEXT = '이미 사용된 코드입니다. 상담원에게 새 코드를 요청하세요';
-// Placeholder; Task 4 replaces it with the real student page.
-const PLACEHOLDER_HTML = '<!doctype html><html lang="ko"><meta charset="utf-8"><title>원격 지원</title><p>준비 중입니다.</p></html>';
+// Only this directory is ever served.
+const PUBLIC_DIR = fileURLToPath(new URL('../public/', import.meta.url));
 
 export function buildApp(deps: AppDeps): FastifyInstance {
   const { store, mesh, agentTokens, limiter, now } = deps;
@@ -53,6 +52,8 @@ export function buildApp(deps: AppDeps): FastifyInstance {
           },
   });
 
+  app.register(fastifyStatic, { root: PUBLIC_DIR, prefix: '/public/', index: false, list: false });
+
   const blocked = (ip: string, reply: FastifyReply) => {
     if (!limiter.isBlocked(ip, now())) return false;
     reply.code(429).type('text/plain; charset=utf-8').send('요청이 너무 많습니다. 잠시 후 다시 시도하세요.');
@@ -72,10 +73,10 @@ export function buildApp(deps: AppDeps): FastifyInstance {
     const s = store.getSession(req.params.code, t);
     if (!s) {
       limiter.recordFailure(req.ip, t);
-      return reply.code(404).type('text/html; charset=utf-8').send(EXPIRED_HTML);
+      return reply.code(404).type('text/html; charset=utf-8').sendFile('expired.html');
     }
     if (s.status === 'joined') return reply.code(409).type('text/plain; charset=utf-8').send(USED_TEXT);
-    return reply.code(200).type('text/html; charset=utf-8').send(PLACEHOLDER_HTML);
+    return reply.code(200).type('text/html; charset=utf-8').sendFile('session.html');
   });
 
   app.post<{ Params: { code: string }; Body: unknown }>('/api/sessions/:code/join', async (req, reply) => {

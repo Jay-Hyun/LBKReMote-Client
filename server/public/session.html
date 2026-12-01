@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>원격지원</title>
+<style>
+  body { font-family: system-ui, "Malgun Gothic", sans-serif; margin: 0; background: #f5f6f8; color: #1a1a1a; }
+  main { max-width: 480px; margin: 0 auto; padding: 24px 16px; }
+  h1 { font-size: 1.5rem; }
+  .card { background: #fff; border-radius: 12px; padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+  label { display: flex; gap: 10px; align-items: flex-start; font-size: 1.05rem; line-height: 1.5; }
+  input[type=checkbox] { width: 22px; height: 22px; margin-top: 3px; flex: none; }
+  button { width: 100%; margin-top: 20px; padding: 16px; font-size: 1.15rem; border: 0; border-radius: 10px; background: #1a5fd0; color: #fff; }
+  button:disabled { background: #b5bdc9; }
+  #message { margin-top: 16px; font-size: 1.05rem; line-height: 1.6; }
+  .error { color: #b00020; }
+</style>
+</head>
+<body>
+<main>
+  <h1>원격지원</h1>
+  <div class="card" id="panel">
+    <p>상담원이 도와드리기 위해 연결을 시작합니다. 아래 내용을 읽고 동의하면 버튼을 눌러 주세요.</p>
+    <label>
+      <input type="checkbox" id="consent">
+      <span>상담원이 화면을 보고 조작합니다. 이에 동의합니다.</span>
+    </label>
+    <button type="button" id="start" disabled>연결 시작</button>
+    <div id="message" role="status" aria-live="polite"></div>
+  </div>
+</main>
+<script src="/public/app.js"></script>
+</body>
+</html>
