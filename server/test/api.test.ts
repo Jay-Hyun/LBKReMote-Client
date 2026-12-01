@@ -154,3 +154,48 @@ describe('brute-force limit', () => {
     expect(later.statusCode).toBe(404);
   });
 });
+
+describe('error and 404 handling', () => {
+  beforeEach(() => make());
+
+  it('malformed JSON returns generic 400 without echoing input', async () => {
+    const r = await app.inject({
+      method: 'POST',
+      url: '/api/sessions/123456/join',
+      headers: { 'content-type': 'application/json' },
+      payload: '{"secret-marker-xyz": ',
+    });
+    expect(r.statusCode).toBe(400);
+    expect(r.body).toBe('{"error":"bad_request"}');
+    expect(r.body).not.toContain('secret-marker-xyz');
+  });
+
+  it('unexpected errors return generic 500', async () => {
+    const boom: MeshAdapter = { createDownloadUrl: async () => { throw new Error('leaky detail 123456'); } };
+    make(boom);
+    const c = (await app.inject({ method: 'POST', url: '/api/sessions', headers: auth })).json().code;
+    const r = await app.inject({ method: 'POST', url: `/api/sessions/${c}/join`, payload: joinBody });
+    expect(r.statusCode).toBe(500);
+    expect(r.body).not.toContain('leaky');
+  });
+
+  it('/s/<code>/ with trailing slash returns 404 expired page', async () => {
+    const r = await app.inject({ method: 'GET', url: '/s/123456/' });
+    expect(r.statusCode).toBe(404);
+    expect(r.headers['content-type']).toMatch(/text\/html/);
+    expect(r.body).toContain('상담원에게 새 코드를 요청');
+    expect(r.body).not.toContain('123456');
+  });
+
+  it('unknown route returns {"error":"not_found"}', async () => {
+    const r = await app.inject({ method: 'GET', url: '/nope' });
+    expect(r.statusCode).toBe(404);
+    expect(r.body).toBe('{"error":"not_found"}');
+  });
+
+  it('unknown /api path body does not contain the requested path', async () => {
+    const r = await app.inject({ method: 'GET', url: '/api/secret-path-654321/x' });
+    expect(r.statusCode).toBe(404);
+    expect(r.body).not.toContain('secret-path-654321');
+  });
+});

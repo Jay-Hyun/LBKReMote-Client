@@ -54,6 +54,26 @@ export function buildApp(deps: AppDeps): FastifyInstance {
 
   app.register(fastifyStatic, { root: PUBLIC_DIR, prefix: '/public/', index: false, list: false });
 
+  app.get('/', async (_req, reply) => reply.type('text/html; charset=utf-8').sendFile('index.html'));
+
+  // Generic error responses. Never echo messages, stacks or input; log class/code only.
+  app.setErrorHandler((err: { statusCode?: number; name?: string; code?: string }, req, reply) => {
+    const status = err.statusCode;
+    if (typeof status === 'number' && status >= 400 && status < 500) {
+      return reply.code(status).send({ error: 'bad_request' });
+    }
+    req.log.error({ errName: err.name, errCode: err.code }, 'unhandled_error');
+    return reply.code(500).send({ error: 'internal_error' });
+  });
+
+  // No URL in logs or bodies: Fastify's default 404 body and log embed the requested path.
+  app.setNotFoundHandler((req, reply) => {
+    if (req.url.startsWith('/s/')) {
+      return reply.code(404).type('text/html; charset=utf-8').sendFile('expired.html');
+    }
+    return reply.code(404).send({ error: 'not_found' });
+  });
+
   const blocked = (ip: string, reply: FastifyReply) => {
     if (!limiter.isBlocked(ip, now())) return false;
     reply.code(429).type('text/plain; charset=utf-8').send('요청이 너무 많습니다. 잠시 후 다시 시도하세요.');

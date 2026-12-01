@@ -77,4 +77,20 @@ describe('student pages', () => {
     expect((await app.inject({ method: 'GET', url: '/public/../package.json' })).statusCode).toBe(404);
     expect((await app.inject({ method: 'GET', url: '/package.json' })).statusCode).toBe(404);
   });
+
+  it('GET / serves the code entry page', async () => {
+    const r = await app.inject({ method: 'GET', url: '/' });
+    expect(r.statusCode).toBe(200);
+    expect(r.headers['content-type']).toMatch(/text\/html/);
+    expect(r.body).toContain('<title>원격지원</title>');
+    expect(r.body).toMatch(/<input[^>]*inputmode="numeric"/);
+    expect(r.body).toMatch(/<input[^>]*autocomplete="off"/);
+    expect(r.body).toContain('6자리 코드를 입력해 주세요');
+  });
+
+  it('entry page has no brand text and no external URL', () => {
+    const html = read('index.html');
+    expect(html).not.toMatch(BRAND);
+    expect(html).not.toMatch(/https?:\/\//);
+  });
 });

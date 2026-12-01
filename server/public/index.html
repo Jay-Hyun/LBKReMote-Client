@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>원격지원</title>
+<style>
+body{font-family:system-ui,"Malgun Gothic",sans-serif;max-width:480px;margin:0 auto;padding:24px 16px;line-height:1.6}
+input{font-size:1.5rem;letter-spacing:.2em;width:100%;box-sizing:border-box;padding:8px;margin:8px 0}
+button{font-size:1rem;padding:10px 20px}
+#msg{color:#b00020;min-height:1.6em}
+</style>
+</head>
+<body>
+<main>
+  <h1>원격지원</h1>
+  <p>상담원에게 받은 6자리 코드를 입력하세요.</p>
+  <form id="f" novalidate>
+    <label for="code">코드</label>
+    <input id="code" name="code" type="text" inputmode="numeric" autocomplete="off" maxlength="16" placeholder="123456">
+    <button type="submit">확인</button>
+    <p id="msg" role="alert" aria-live="polite"></p>
+  </form>
+</main>
+<script>
+document.getElementById('f').addEventListener('submit', function (e) {
+  e.preventDefault();
+  var digits = document.getElementById('code').value.replace(/\D/g, '');
+  if (digits.length !== 6) {
+    document.getElementById('msg').textContent = '6자리 코드를 입력해 주세요';
+    return;
+  }
+  location.href = '/s/' + digits;
+});
+</script>
+</body>
+</html>
